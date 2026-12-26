@@ -4,6 +4,12 @@ on:
   schedule:
     - cron: '0 * * * *'
   workflow_dispatch:
+    inputs:
+      test_email:
+        description: '发送一封测试邮件（验证云端发信是否正常）'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -27,8 +33,13 @@ jobs:
           SENDER_EMAIL: ${{ secrets.SENDER_EMAIL }}
           RECEIVER_EMAIL: ${{ secrets.RECEIVER_EMAIL }}
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
-          RECENT_DAYS: '90'
-        run: python3 monitor.py
+          RECENT_DAYS: '15'
+        run: |
+          if [ "${{ inputs.test_email }}" = "true" ]; then
+            python3 monitor.py --test-email
+          else
+            python3 monitor.py
+          fi
 
       - name: Persist deduplication state
         run: |
